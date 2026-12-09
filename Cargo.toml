@@ -1,0 +1,32 @@
+[package]
+name = "sigmaos_m4"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["SigmaOS Contributors"]
+description = "SigmaOS component: SigmaOS-m4"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-m4"
+license = "GPL-3.0-or-later"
+keywords = ["sigmaos", "os", "systems"]
+categories = ["os"]
+publish = false
+
+[lib]
+name = "sigmaos_m4_lib"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+thiserror = "1.0"
+log = "0.4"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+
+[features]
+default = []
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
