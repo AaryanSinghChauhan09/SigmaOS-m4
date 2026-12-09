@@ -1,10 +1,10 @@
 [package]
-name = "sigmaos_m4"
+name = "sigmaos-m4"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.75"
 authors = ["SigmaOS Contributors"]
-description = "SigmaOS component: SigmaOS-m4"
+description = "m4(1)-compatible macro processor"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-m4"
 license = "GPL-3.0-or-later"
 keywords = ["sigmaos", "os", "systems"]
@@ -12,12 +12,17 @@ categories = ["os"]
 publish = false
 
 [lib]
-name = "sigmaos_m4_lib"
+name = "sigmaos_m4"
 path = "src/lib.rs"
 crate-type = ["rlib"]
 
+[[bin]]
+name = "m4"
+path = "src/main.rs"
+
 [dependencies]
 thiserror = "1.0"
+regex = "1"
 log = "0.4"
 
 [dev-dependencies]

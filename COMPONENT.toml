@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-m4"
 tier = 2
-stability = "scaffold"
+stability = "implemented"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "m4(1)-compatible macro processor"
@@ -12,6 +12,6 @@ provides = ["component"]
 depends_on = []
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "Implemented"
+test_evidence = "12 integration tests; CLI verified"
+next_milestone = "Full builtin parity (trace, dumpdef modes, undivert files)"
