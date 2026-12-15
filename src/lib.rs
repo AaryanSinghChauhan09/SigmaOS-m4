@@ -86,21 +86,43 @@ impl Processor {
 
     fn install_builtins(&mut self) {
         let b: &[(&str, MacroFn)] = &[
-            ("define", b_define), ("defn", b_defn), ("undefine", b_undefine),
-            ("pushdef", b_pushdef), ("popdef", b_popdef), ("ifdef", b_ifdef),
-            ("ifelse", b_ifelse), ("include", b_include2), ("sinclude", b_sinclude),
-            ("divert", b_divert), ("undivert", b_undivert), ("divnum", b_divnum),
-            ("format", b_format), ("eval", b_eval), ("syscmd", b_syscmd),
-            ("sysval", b_sysval), ("errprint", b_errprint), ("m4exit", b_m4exit),
-            ("changequote", b_changequote), ("changecom", b_changecom),
-            ("index", b_index), ("translit", b_translit), ("patsubst", b_patsubst),
-            ("regexp", b_regexp), ("len", b_len), ("substr", b_substr),
-            ("incr", b_incr), ("decr", b_decr), ("maketemp", b_maketemp),
-            ("shift", b_shift), ("traceon", b_traceon), ("traceoff", b_traceoff),
+            ("define", b_define),
+            ("defn", b_defn),
+            ("undefine", b_undefine),
+            ("pushdef", b_pushdef),
+            ("popdef", b_popdef),
+            ("ifdef", b_ifdef),
+            ("ifelse", b_ifelse),
+            ("include", b_include2),
+            ("sinclude", b_sinclude),
+            ("divert", b_divert),
+            ("undivert", b_undivert),
+            ("divnum", b_divnum),
+            ("format", b_format),
+            ("eval", b_eval),
+            ("syscmd", b_syscmd),
+            ("sysval", b_sysval),
+            ("errprint", b_errprint),
+            ("m4exit", b_m4exit),
+            ("changequote", b_changequote),
+            ("changecom", b_changecom),
+            ("index", b_index),
+            ("translit", b_translit),
+            ("patsubst", b_patsubst),
+            ("regexp", b_regexp),
+            ("len", b_len),
+            ("substr", b_substr),
+            ("incr", b_incr),
+            ("decr", b_decr),
+            ("maketemp", b_maketemp),
+            ("shift", b_shift),
+            ("traceon", b_traceon),
+            ("traceoff", b_traceoff),
             ("dumpdef", b_dumpdef),
         ];
         for (name, f) in b {
-            self.macros.insert(name.to_string(), (String::new(), Some(*f)));
+            self.macros
+                .insert(name.to_string(), (String::new(), Some(*f)));
         }
     }
 
@@ -111,7 +133,8 @@ impl Processor {
 
     /// Define a macro.
     pub fn define(&mut self, name: &str, expansion: &str) {
-        self.macros.insert(name.to_string(), (expansion.to_string(), None));
+        self.macros
+            .insert(name.to_string(), (expansion.to_string(), None));
     }
 
     /// Collect balanced-paren argument text starting after `name` in `s[pos..]`.
@@ -148,7 +171,10 @@ impl Processor {
                 continue;
             }
             match c {
-                b'(' => { depth += 1; cur.push(c); }
+                b'(' => {
+                    depth += 1;
+                    cur.push(c);
+                }
                 b')' => {
                     depth -= 1;
                     if depth == 0 {
@@ -195,10 +221,26 @@ impl Processor {
             if b[i] == b'$' {
                 if i + 1 < b.len() {
                     match b[i + 1] {
-                        b'#' => { out.push_str(&args.len().to_string()); i += 2; continue; }
-                        b'*' => { out.push_str(&args.join(",")); i += 2; continue; }
-                        b'@' => { out.push_str(&args.join(",")); i += 2; continue; }
-                        b'0' => { out.push_str(name); i += 2; continue; }
+                        b'#' => {
+                            out.push_str(&args.len().to_string());
+                            i += 2;
+                            continue;
+                        }
+                        b'*' => {
+                            out.push_str(&args.join(","));
+                            i += 2;
+                            continue;
+                        }
+                        b'@' => {
+                            out.push_str(&args.join(","));
+                            i += 2;
+                            continue;
+                        }
+                        b'0' => {
+                            out.push_str(name);
+                            i += 2;
+                            continue;
+                        }
                         b'{' => {
                             if let Some(end) = body[i + 2..].find('}') {
                                 let inner = &body[i + 2..i + 2 + end];
@@ -295,21 +337,49 @@ impl Processor {
                     let result = if let Some(f) = builtin {
                         // Builtins: expand args first for most; special ones
                         // (define/defn/ifdef/ifelse/include/etc.) get raw args.
-                        let special = matches!(name,
-                            "define"|"defn"|"pushdef"|"popdef"|"ifdef"|"ifelse"|
-                            "include"|"sinclude"|"divert"|"undivert"|"format"|
-                            "eval"|"index"|"translit"|"patsubst"|"regexp"|
-                            "substr"|"len"|"incr"|"decr"|"maketemp"|"changequote"|
-                            "changecom"|"errprint"|"syscmd"|"m4exit"|"shift");
+                        let special = matches!(
+                            name,
+                            "define"
+                                | "defn"
+                                | "pushdef"
+                                | "popdef"
+                                | "ifdef"
+                                | "ifelse"
+                                | "include"
+                                | "sinclude"
+                                | "divert"
+                                | "undivert"
+                                | "format"
+                                | "eval"
+                                | "index"
+                                | "translit"
+                                | "patsubst"
+                                | "regexp"
+                                | "substr"
+                                | "len"
+                                | "incr"
+                                | "decr"
+                                | "maketemp"
+                                | "changequote"
+                                | "changecom"
+                                | "errprint"
+                                | "syscmd"
+                                | "m4exit"
+                                | "shift"
+                        );
                         let args = if special {
                             raw_args
                         } else {
-                            raw_args.iter().map(|a| self.expand_inner(a, depth + 1)).collect::<ComponentResult<Vec<_>>>()?
+                            raw_args
+                                .iter()
+                                .map(|a| self.expand_inner(a, depth + 1))
+                                .collect::<ComponentResult<Vec<_>>>()?
                         };
                         f(self, &args)?
                     } else {
                         // User macro: expand args then substitute.
-                        let args: Vec<String> = raw_args.iter()
+                        let args: Vec<String> = raw_args
+                            .iter()
                             .map(|a| self.expand_inner(a, depth + 1))
                             .collect::<ComponentResult<Vec<_>>>()?;
                         let sub = Self::substitute_args(&body, &args, name);
@@ -364,7 +434,10 @@ fn b_defn(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     if a.is_empty() {
         return Ok(String::new());
     }
-    Ok(p.macros.get(a[0].trim()).map(|(b, _)| b.clone()).unwrap_or_default())
+    Ok(p.macros
+        .get(a[0].trim())
+        .map(|(b, _)| b.clone())
+        .unwrap_or_default())
 }
 
 fn b_undefine(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
@@ -437,7 +510,9 @@ fn b_include(p: &mut Processor, a: &[String], silent: bool) -> ComponentResult<S
     if silent {
         Ok(String::new())
     } else {
-        Err(ComponentError::Macro(format!("include: cannot open {name}")))
+        Err(ComponentError::Macro(format!(
+            "include: cannot open {name}"
+        )))
     }
 }
 
@@ -450,10 +525,16 @@ fn b_include_wrap(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
 }
 
 // Redirect include to wrapper via separate entry
-fn b_include2(p: &mut Processor, a: &[String]) -> ComponentResult<String> { b_include_wrap(p, a) }
+fn b_include2(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+    b_include_wrap(p, a)
+}
 
 fn b_divert(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
-    let id = if a.is_empty() { -1 } else { a[0].trim().parse().unwrap_or(-1) };
+    let id = if a.is_empty() {
+        -1
+    } else {
+        a[0].trim().parse().unwrap_or(-1)
+    };
     p.cur_diversion = id;
     Ok(String::new())
 }
@@ -556,7 +637,12 @@ fn b_eval(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
 fn eval_arith(expr: &str) -> i64 {
     // Very small arithmetic evaluator: + - * / % parentheses, unary -.
     #[derive(Debug)]
-    enum Tok { Num(i64), Op(char), LParen, RParen }
+    enum Tok {
+        Num(i64),
+        Op(char),
+        LParen,
+        RParen,
+    }
     fn tokenize(s: &str) -> Vec<Tok> {
         let mut t = Vec::new();
         let b: Vec<char> = s.chars().collect();
@@ -566,12 +652,24 @@ fn eval_arith(expr: &str) -> i64 {
                 c if c.is_whitespace() => i += 1,
                 c if c.is_ascii_digit() => {
                     let mut n = String::new();
-                    while i < b.len() && b[i].is_ascii_digit() { n.push(b[i]); i += 1; }
+                    while i < b.len() && b[i].is_ascii_digit() {
+                        n.push(b[i]);
+                        i += 1;
+                    }
                     t.push(Tok::Num(n.parse().unwrap_or(0)));
                 }
-                '(' => { t.push(Tok::LParen); i += 1; }
-                ')' => { t.push(Tok::RParen); i += 1; }
-                '+' | '-' | '*' | '/' | '%' => { t.push(Tok::Op(b[i])); i += 1; }
+                '(' => {
+                    t.push(Tok::LParen);
+                    i += 1;
+                }
+                ')' => {
+                    t.push(Tok::RParen);
+                    i += 1;
+                }
+                '+' | '-' | '*' | '/' | '%' => {
+                    t.push(Tok::Op(b[i]));
+                    i += 1;
+                }
                 _ => i += 1,
             }
         }
@@ -584,7 +682,9 @@ fn eval_arith(expr: &str) -> i64 {
                 *i += 1;
                 let r = parse_term(t, i);
                 v = if op == '+' { v + r } else { v - r };
-            } else { break; }
+            } else {
+                break;
+            }
         }
         v
     }
@@ -596,21 +696,56 @@ fn eval_arith(expr: &str) -> i64 {
                 let r = parse_factor(t, i);
                 v = match op {
                     '*' => v * r,
-                    '/' => if r != 0 { v / r } else { 0 },
-                    _ => if r != 0 { v % r } else { 0 },
+                    '/' => {
+                        if r != 0 {
+                            v / r
+                        } else {
+                            0
+                        }
+                    }
+                    _ => {
+                        if r != 0 {
+                            v % r
+                        } else {
+                            0
+                        }
+                    }
                 };
-            } else { break; }
+            } else {
+                break;
+            }
         }
         v
     }
     fn parse_factor(t: &[Tok], i: &mut usize) -> i64 {
-        if *i >= t.len() { return 0; }
+        if *i >= t.len() {
+            return 0;
+        }
         match &t[*i] {
-            Tok::Num(n) => { *i += 1; *n }
-            Tok::Op('-') => { *i += 1; -parse_factor(t, i) }
-            Tok::Op('+') => { *i += 1; parse_factor(t, i) }
-            Tok::LParen => { *i += 1; let v = parse_expr(t, i); if *i < t.len() { *i += 1; } v }
-            _ => { *i += 1; 0 }
+            Tok::Num(n) => {
+                *i += 1;
+                *n
+            }
+            Tok::Op('-') => {
+                *i += 1;
+                -parse_factor(t, i)
+            }
+            Tok::Op('+') => {
+                *i += 1;
+                parse_factor(t, i)
+            }
+            Tok::LParen => {
+                *i += 1;
+                let v = parse_expr(t, i);
+                if *i < t.len() {
+                    *i += 1;
+                }
+                v
+            }
+            _ => {
+                *i += 1;
+                0
+            }
         }
     }
     let toks = tokenize(expr);
@@ -623,7 +758,10 @@ fn b_syscmd(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
         return Ok(String::new());
     }
     let cmd = a.join(",");
-    let out = std::process::Command::new("sh").arg("-c").arg(&cmd).output()?;
+    let out = std::process::Command::new("sh")
+        .arg("-c")
+        .arg(&cmd)
+        .output()?;
     p.sysval = out.status.code().unwrap_or(1);
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
@@ -773,7 +911,9 @@ fn expand_regex_replacement(rep: &str, _re: &Regex, whole: &str, _s: &str) -> St
 }
 
 fn b_len(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
-    Ok(a.get(0).map(|s| s.len().to_string()).unwrap_or_else(|| "0".into()))
+    Ok(a.get(0)
+        .map(|s| s.len().to_string())
+        .unwrap_or_else(|| "0".into()))
 }
 
 fn b_substr(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
@@ -784,11 +924,19 @@ fn b_substr(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     let from: i64 = a[1].trim().parse().unwrap_or(0);
     let len: i64 = a[2].trim().parse().unwrap_or(-1);
     let chars: Vec<char> = s.chars().collect();
-    let start = if from < 0 { (chars.len() as i64 + from).max(0) as usize } else { from as usize };
+    let start = if from < 0 {
+        (chars.len() as i64 + from).max(0) as usize
+    } else {
+        from as usize
+    };
     if start >= chars.len() {
         return Ok(String::new());
     }
-    let take = if len < 0 { chars.len() - start } else { (len as usize).min(chars.len() - start) };
+    let take = if len < 0 {
+        chars.len() - start
+    } else {
+        (len as usize).min(chars.len() - start)
+    };
     Ok(chars[start..start + take].iter().collect())
 }
 
@@ -806,10 +954,17 @@ fn b_maketemp(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     let tmpl = a.get(0).cloned().unwrap_or_else(|| "/tmp/m4XXXXXX".into());
     // XXXXXX → random suffix
     let mut name = tmpl;
-    let suffix: String = (0..6).map(|_| {
-        const CH: &[u8] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-        CH[(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().subsec_nanos() as usize + name.len()) % CH.len()] as char
-    }).collect();
+    let suffix: String = (0..6)
+        .map(|_| {
+            const CH: &[u8] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            CH[(std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .subsec_nanos() as usize
+                + name.len())
+                % CH.len()] as char
+        })
+        .collect();
     if name.contains("XXXXXX") {
         name = name.replacen("XXXXXX", &suffix, 1);
     } else {

@@ -25,10 +25,24 @@ fn main() -> ExitCode {
     let mut args = env::args().skip(1).peekable();
     while let Some(a) = args.next() {
         match a.as_str() {
-            "-h" | "--help" => { print!("{USAGE}"); return ExitCode::SUCCESS; }
-            "-V" | "--version" => { println!("m4 0.1.0 (SigmaOS)"); return ExitCode::SUCCESS; }
-            "-I" => { if let Some(d) = args.next() { p.include_path.push(PathBuf::from(d)); } }
-            "-d" => { if let Some(n) = args.next() { p.define(&n, ""); } }
+            "-h" | "--help" => {
+                print!("{USAGE}");
+                return ExitCode::SUCCESS;
+            }
+            "-V" | "--version" => {
+                println!("m4 0.1.0 (SigmaOS)");
+                return ExitCode::SUCCESS;
+            }
+            "-I" => {
+                if let Some(d) = args.next() {
+                    p.include_path.push(PathBuf::from(d));
+                }
+            }
+            "-d" => {
+                if let Some(n) = args.next() {
+                    p.define(&n, "");
+                }
+            }
             "-D" => {
                 if let Some(nv) = args.next() {
                     if let Some(eq) = nv.find('=') {
@@ -38,15 +52,24 @@ fn main() -> ExitCode {
                     }
                 }
             }
-            "-P" => { p.include_path.clear(); }
+            "-P" => {
+                p.include_path.clear();
+            }
             "-s" => {}
             _ if a.starts_with("-I") => p.include_path.push(PathBuf::from(&a[2..])),
             _ if a.starts_with("-d") => p.define(&a[2..], ""),
             _ if a.starts_with("-D") => {
                 let nv = &a[2..];
-                if let Some(eq) = nv.find('=') { p.define(&nv[..eq], &nv[eq+1..]); } else { p.define(nv, "1"); }
+                if let Some(eq) = nv.find('=') {
+                    p.define(&nv[..eq], &nv[eq + 1..]);
+                } else {
+                    p.define(nv, "1");
+                }
             }
-            _ if a.starts_with('-') => { eprintln!("m4: invalid option: {a}"); return ExitCode::from(1); }
+            _ if a.starts_with('-') => {
+                eprintln!("m4: invalid option: {a}");
+                return ExitCode::from(1);
+            }
             _ => files.push(a),
         }
     }
@@ -55,7 +78,10 @@ fn main() -> ExitCode {
     for f in &files {
         match std::fs::read_to_string(f) {
             Ok(d) => input.push_str(&d),
-            Err(e) => { eprintln!("m4: {f}: {e}"); return ExitCode::from(1); }
+            Err(e) => {
+                eprintln!("m4: {f}: {e}");
+                return ExitCode::from(1);
+            }
         }
     }
     match read_all_input() {
