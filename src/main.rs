@@ -84,9 +84,8 @@ fn main() -> ExitCode {
             }
         }
     }
-    match read_all_input() {
-        Ok(stdin_data) => input.push_str(&stdin_data),
-        Err(_) => {}
+    if let Ok(stdin_data) = read_all_input() {
+        input.push_str(&stdin_data)
     }
     if let Err(e) = p.run(&input) {
         eprintln!("m4: {e}");

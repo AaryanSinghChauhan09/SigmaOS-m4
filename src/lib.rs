@@ -54,8 +54,6 @@ pub struct Processor {
     pub exit: bool,
     /// sysval storage.
     sysval: i32,
-    /// Max recursion depth.
-    depth: usize,
 }
 
 impl Default for Processor {
@@ -78,7 +76,6 @@ impl Processor {
             out: String::new(),
             exit: false,
             sysval: 0,
-            depth: 0,
         };
         p.install_builtins();
         p
@@ -218,53 +215,51 @@ impl Processor {
         let b = body.as_bytes();
         let mut i = 0;
         while i < b.len() {
-            if b[i] == b'$' {
-                if i + 1 < b.len() {
-                    match b[i + 1] {
-                        b'#' => {
-                            out.push_str(&args.len().to_string());
-                            i += 2;
-                            continue;
-                        }
-                        b'*' => {
-                            out.push_str(&args.join(","));
-                            i += 2;
-                            continue;
-                        }
-                        b'@' => {
-                            out.push_str(&args.join(","));
-                            i += 2;
-                            continue;
-                        }
-                        b'0' => {
-                            out.push_str(name);
-                            i += 2;
-                            continue;
-                        }
-                        b'{' => {
-                            if let Some(end) = body[i + 2..].find('}') {
-                                let inner = &body[i + 2..i + 2 + end];
-                                if let Ok(n) = inner.parse::<usize>() {
-                                    if n >= 1 && n <= args.len() {
-                                        out.push_str(&args[n - 1]);
-                                    }
-                                }
-                                i += 3 + end;
-                                continue;
-                            }
-                        }
-                        c if c.is_ascii_digit() => {
-                            let n = (c - b'0') as usize;
-                            if n >= 1 && n <= args.len() {
-                                out.push_str(&args[n - 1]);
-                            } else if n == 0 {
-                                out.push_str(name);
-                            }
-                            i += 2;
-                            continue;
-                        }
-                        _ => {}
+            if b[i] == b'$' && i + 1 < b.len() {
+                match b[i + 1] {
+                    b'#' => {
+                        out.push_str(&args.len().to_string());
+                        i += 2;
+                        continue;
                     }
+                    b'*' => {
+                        out.push_str(&args.join(","));
+                        i += 2;
+                        continue;
+                    }
+                    b'@' => {
+                        out.push_str(&args.join(","));
+                        i += 2;
+                        continue;
+                    }
+                    b'0' => {
+                        out.push_str(name);
+                        i += 2;
+                        continue;
+                    }
+                    b'{' => {
+                        if let Some(end) = body[i + 2..].find('}') {
+                            let inner = &body[i + 2..i + 2 + end];
+                            if let Ok(n) = inner.parse::<usize>() {
+                                if n >= 1 && n <= args.len() {
+                                    out.push_str(&args[n - 1]);
+                                }
+                            }
+                            i += 3 + end;
+                            continue;
+                        }
+                    }
+                    c if c.is_ascii_digit() => {
+                        let n = (c - b'0') as usize;
+                        if n >= 1 && n <= args.len() {
+                            out.push_str(&args[n - 1]);
+                        } else if n == 0 {
+                            out.push_str(name);
+                        }
+                        i += 2;
+                        continue;
+                    }
+                    _ => {}
                 }
             }
             out.push(b[i] as char);
@@ -399,7 +394,7 @@ impl Processor {
         // Strip protection sentinels — but content inside must not be
         // expanded again. Since we already pushed it verbatim, just remove
         // sentinel chars.
-        let cleaned = out.replace('\u{E000}', "").replace('\u{E001}', "");
+        let cleaned = out.replace(['\u{E000}', '\u{E001}'], "");
         Ok(cleaned)
     }
 
@@ -567,7 +562,7 @@ fn b_divnum(_p: &mut Processor, _a: &[String]) -> ComponentResult<String> {
     Ok(String::new()) // handled inline below via cur_diversion
 }
 
-fn b_format(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+fn b_format(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     if a.is_empty() {
         return Ok(String::new());
     }
@@ -622,7 +617,7 @@ fn b_format(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     Ok(out)
 }
 
-fn b_eval(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+fn b_eval(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     if a.is_empty() {
         return Ok(String::new());
     }
@@ -816,7 +811,7 @@ fn b_changecom(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     Ok(String::new())
 }
 
-fn b_index(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+fn b_index(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     if a.len() < 2 {
         return Ok("-1".into());
     }
@@ -828,9 +823,9 @@ fn b_index(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     }
 }
 
-fn b_translit(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+fn b_translit(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     if a.len() < 3 {
-        return Ok(a.get(0).cloned().unwrap_or_default());
+        return Ok(a.first().cloned().unwrap_or_default());
     }
     let s = &a[0];
     let from: Vec<char> = a[1].chars().collect();
@@ -848,7 +843,7 @@ fn b_translit(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     Ok(out)
 }
 
-fn b_patsubst(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+fn b_patsubst(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     if a.len() < 3 {
         return Ok(String::new());
     }
@@ -878,7 +873,7 @@ fn glob_to_regex(pat: &str) -> String {
     r
 }
 
-fn b_regexp(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+fn b_regexp(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     if a.len() < 2 {
         return Ok("-1".into());
     }
@@ -911,12 +906,12 @@ fn expand_regex_replacement(rep: &str, _re: &Regex, whole: &str, _s: &str) -> St
 }
 
 fn b_len(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
-    Ok(a.get(0)
+    Ok(a.first()
         .map(|s| s.len().to_string())
         .unwrap_or_else(|| "0".into()))
 }
 
-fn b_substr(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+fn b_substr(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     if a.len() < 3 {
         return Ok(String::new());
     }
@@ -940,18 +935,18 @@ fn b_substr(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     Ok(chars[start..start + take].iter().collect())
 }
 
-fn b_incr(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
-    let v: i64 = a.get(0).and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+fn b_incr(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+    let v: i64 = a.first().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
     Ok((v + 1).to_string())
 }
 
-fn b_decr(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
-    let v: i64 = a.get(0).and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+fn b_decr(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+    let v: i64 = a.first().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
     Ok((v - 1).to_string())
 }
 
-fn b_maketemp(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
-    let tmpl = a.get(0).cloned().unwrap_or_else(|| "/tmp/m4XXXXXX".into());
+fn b_maketemp(_p: &mut Processor, a: &[String]) -> ComponentResult<String> {
+    let tmpl = a.first().cloned().unwrap_or_else(|| "/tmp/m4XXXXXX".into());
     // XXXXXX → random suffix
     let mut name = tmpl;
     let suffix: String = (0..6)
@@ -974,7 +969,7 @@ fn b_maketemp(p: &mut Processor, a: &[String]) -> ComponentResult<String> {
     Ok(name)
 }
 
-fn b_shift(p: &mut Processor, _a: &[String]) -> ComponentResult<String> {
+fn b_shift(_p: &mut Processor, _a: &[String]) -> ComponentResult<String> {
     // shift removes $1 — handled by callers via args; approximate: return remaining args
     Ok(String::new())
 }
