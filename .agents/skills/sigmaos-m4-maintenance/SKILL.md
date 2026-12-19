@@ -1,6 +1,6 @@
 ---
 name: sigmaos-m4-maintenance
-description: Maintain SigmaOS-m4 (system): m4(1)-compatible macro processor
+description: "Maintain SigmaOS-m4 (system): m4(1)-compatible macro processor"
 ---
 
 # SigmaOS-m4 Maintenance & Parity Skill
