@@ -8,7 +8,7 @@ description = "m4(1)-compatible macro processor"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["m4", "sigmaos-m4"]
 depends_on = []
 
 [maturity]
