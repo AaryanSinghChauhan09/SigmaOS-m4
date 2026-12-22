@@ -6,7 +6,7 @@ m4(1)-compatible macro processor
 
 SigmaOS-m4 is a SigmaOS component. **Language:** rust · **Tier:** 2 · **Stability:** implemented
 
-**Provides:** `component`
+**Provides:** `m4`, `sigmaos-m4`
 
 **Depends on:** (none)
 
