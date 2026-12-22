@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  component
+- Provides:  `m4`, `sigmaos-m4`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
