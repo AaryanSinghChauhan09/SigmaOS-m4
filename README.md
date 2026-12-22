@@ -6,7 +6,7 @@ m4(1)-compatible macro processor
 - **Engine:** m4
 - **Tier:** 2
 - **Language:** Rust
-- **Provides:** component
+- **Provides:** `m4`, `sigmaos-m4`
 
 Part of the [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS)
 multi-repository component ecosystem.
