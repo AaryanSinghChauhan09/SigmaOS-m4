@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-m4` code, tests, manifests, or docume
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "component" |
+| **Provides** | "m4", "sigmaos-m4" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
